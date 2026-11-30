@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#2457d6">
+<title>Educator - MP Board Class 12</title>
+<link rel="manifest" href="./manifest.json">
+<link rel="icon" href="./icon.svg" type="image/svg+xml">
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:Arial,sans-serif;background:#f3f6fc;color:#17233c}
+header{background:#2457d6;color:white;padding:22px 18px;border-radius:0 0 22px 22px}
+header h1{margin:0;font-size:27px}
+header p{margin:7px 0 0;font-size:13px}
+.container{padding:17px;max-width:650px;margin:auto}
+.welcome{background:white;padding:17px;border-radius:15px;margin-bottom:18px;box-shadow:0 3px 12px #0000000c}
+h2{font-size:19px;margin:15px 0}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.card{background:white;padding:16px;border-radius:14px;border:1px solid #e6eaf2;cursor:pointer;box-shadow:0 2px 7px #00000008}
+.card:active,button:active{transform:scale(.98)}
+.card .emoji{font-size:27px}
+.card h3{font-size:15px;margin:9px 0 5px}
+.card p{font-size:12px;color:#68758b;margin:0 0 4px}
+button{background:#2457d6;color:white;border:0;padding:12px 16px;border-radius:10px;font-size:14px;cursor:pointer}
+.secondary{background:#e8efff;color:#2457d6}
+.full{width:100%;margin-top:10px}
+.item{background:white;padding:15px;margin:10px 0;border-radius:12px;border:1px solid #e5eaf3;cursor:pointer}
+.item h3{margin:0 0 5px;font-size:15px}
+.item p{margin:0;color:#68758b;font-size:12px}
+#content{padding-bottom:30px}
+.note{background:white;padding:18px;border-radius:14px;line-height:1.8;font-size:15px;white-space:pre-line}
+.option{display:block;width:100%;text-align:left;background:#edf2fc;color:#17233c;margin:9px 0;padding:14px;border-radius:10px}
+.option.correct{background:#d7f5e1;color:#146b35}
+.option.wrong{background:#ffe0e0;color:#a21e1e}
+.muted{color:#68758b;font-size:13px}
+.bar{height:9px;background:#e2e8f4;border-radius:10px;overflow:hidden;margin:10px 0}
+#progressBar{height:100%;background:#2457d6;width:0%}
+footer{text-align:center;color:#8590a2;font-size:12px;padding:20px}
+</style>
+</head>
+<body>
+<header>
+ <h1>🎓 EDUCATOR</h1>
+ <p>MP Board | कक्षा 12वीं | हिंदी माध्यम</p>
+</header>
+<div class="container"><div id="content"></div></div>
+<footer>EDUCATOR • आपका अध्ययन साथी</footer>
+
+<script>
+const subjects = [
+ {id:"accounts",name:"लेखाशास्त्र",english:"Accountancy",emoji:"📊",chapters:[
+  ["साझेदारी का परिचय","साझेदारी का अर्थ, विशेषताएँ और साझेदारी संलेख।"],
+  ["ख्याति का मूल्यांकन","ख्याति का अर्थ और मूल्यांकन की विधियाँ।"],
+  ["साझेदार का प्रवेश","नया साझेदार, त्याग अनुपात और ख्याति का समायोजन।"],
+  ["साझेदार की सेवानिवृत्ति","लाभ अनुपात, संचय और भुगतान का समायोजन।"],
+  ["फर्म का विघटन","फर्म के विघटन का अर्थ और लेखांकन।"],
+  ["अंश पूंजी","अंशों का निर्गमन, हरण और पुनर्निर्गमन।"],
+  ["ऋणपत्र","ऋणपत्र का अर्थ और निर्गमन।"],
+  ["वित्तीय विवरण","कंपनी के वित्तीय विवरण का परिचय।"],
+  ["वित्तीय विवरणों का विश्लेषण","अनुपात एवं रोकड़ प्रवाह विवरण।"]
+ ]},
+ {id:"economics",name:"अर्थशास्त्र",english:"Economics",emoji:"📈",chapters:[
+  ["समष्टि अर्थशास्त्र का परिचय","समष्टि अर्थशास्त्र का अर्थ और महत्व।"],
+  ["राष्ट्रीय आय का लेखांकन","राष्ट्रीय आय की अवधारणाएँ।"],
+  ["मुद्रा और बैंकिंग","मुद्रा के कार्य तथा बैंकिंग प्रणाली।"],
+  ["आय और रोजगार निर्धारण","समग्र मांग और समग्र पूर्ति।"],
+  ["सरकारी बजट","सरकारी बजट का अर्थ और उद्देश्य।"],
+  ["भुगतान संतुलन","भुगतान संतुलन का अर्थ और घटक।"]
+ ]},
+ {id:"business",name:"व्यवसाय अध्ययन",english:"Business Studies",emoji:"💼",chapters:[
+  ["प्रबंध का अर्थ एवं महत्व","प्रबंध का अर्थ, विशेषताएँ और उद्देश्य।"],
+  ["प्रबंध के सिद्धांत","टेलर और फेयोल के सिद्धांत।"],
+  ["व्यावसायिक वातावरण","व्यावसायिक वातावरण का अर्थ और महत्व।"],
+  ["नियोजन","नियोजन का अर्थ और प्रक्रिया।"],
+  ["संगठन","संगठन का अर्थ और प्रक्रिया।"],
+  ["कर्मचारी नियुक्तिकरण","भर्ती, चयन और प्रशिक्षण।"],
+  ["निर्देशन","निर्देशन के तत्व और महत्व।"],
+  ["नियंत्रण","नियंत्रण का अर्थ और प्रक्रिया।"],
+  ["विपणन प्रबंध","विपणन की अवधारणा और कार्य।"]
+ ]},
+ {id:"it",name:"सूचना प्रौद्योगिकी",english:"Information Technology",emoji:"💻",chapters:[
+  ["इंटरनेट का परिचय","इंटरनेट और उसके उपयोग।"],
+  ["साइबर सुरक्षा","सुरक्षित इंटरनेट उपयोग।"],
+  ["डिजिटल संचार","ईमेल और ऑनलाइन संचार।"]
+ ]},
+ {id:"hindi",name:"हिंदी",english:"Hindi",emoji:"📚",chapters:[
+  ["गद्य खंड","गद्य पाठ का अध्ययन।"],
+  ["पद्य खंड","कविता और काव्य अध्ययन।"],
+  ["व्याकरण","हिंदी व्याकरण का अभ्यास।"],
+  ["लेखन कौशल","पत्र, निबंध और आवेदन लेखन।"]
+ ]}
+];
+
+const questions = [
+ {q:"साझेदारी का आधार क्या है?",options:["समझौता","केवल पूंजी","सरकारी आदेश","विज्ञापन"],answer:0,explain:"साझेदारी का आधार साझेदारों के बीच समझौता होता है।",subject:"accounts"},
+ {q:"ख्याति किस प्रकार की संपत्ति है?",options:["मूर्त","अमूर्त","चालू दायित्व","पूंजी"],answer:1,explain:"ख्याति एक अमूर्त संपत्ति है।",subject:"accounts"},
+ {q:"भारत का केंद्रीय बैंक कौन है?",options:["SBI","PNB","RBI","BOB"],answer:2,explain:"भारतीय रिजर्व बैंक भारत का केंद्रीय बैंक है।",subject:"economics"},
+ {q:"प्रबंध का मुख्य उद्देश्य क्या है?",options:["लक्ष्यों की प्राप्ति","समय बर्बाद करना","हानि बढ़ाना","उत्पादन रोकना"],answer:0,explain:"प्रबंध का उद्देश्य संगठन के लक्ष्यों को प्रभावी ढंग से प्राप्त करना है।",subject:"business"},
+ {q:"CPU का पूरा नाम क्या है?",options:["Central Process Unit","Central Processing Unit","Computer Personal Unit","Control Power Unit"],answer:1,explain:"CPU का पूरा नाम Central Processing Unit है।",subject:"it"},
+ {q:"हिंदी दिवस कब मनाया जाता है?",options:["15 अगस्त","26 जनवरी","14 सितंबर","2 अक्टूबर"],answer:2,explain:"हिंदी दिवस 14 सितंबर को मनाया जाता है।",subject:"hindi"}
+];
+
+let currentSubject=null,currentQuestion=0,score=0,answered=false,selectedQuestions=[];
+const content=document.getElementById("content");
+function getProgress(){return JSON.parse(localStorage.getItem("educatorProgress")||"{}")}
+function saveProgress(){localStorage.setItem("educatorProgress",JSON.stringify(getProgress()))}
+
+function home(){
+ const p=getProgress(),done=Object.values(p).reduce((a,b)=>a+b,0);
+ const total=subjects.reduce((a,s)=>a+s.chapters.length,0);
+ content.innerHTML=`
+ <div class="welcome"><h2>नमस्ते विद्यार्थी! 👋</h2>
+ <p class="muted">आज अपनी पढ़ाई का एक नया कदम शुरू करें।</p>
+ <b>आपकी पढ़ाई की प्रगति</b><div class="bar"><div id="progressBar"></div></div>
+ <small>${done} / ${total} अध्याय पढ़े गए</small></div>
+ <h2>📚 अपने विषय चुनें</h2><div class="grid">
+ ${subjects.map(s=>`<div class="card" onclick="openSubject('${s.id}')"><div class="emoji">${s.emoji}</div><h3>${s.name}</h3><p>${s.english}</p><p>${s.chapters.length} अध्याय</p></div>`).join("")}
+ </div>
+ <h2>📝 अभ्यास परीक्षा</h2><div class="item" onclick="startQuiz()"><h3>MCQ Practice Test</h3><p>विभिन्न विषयों के अभ्यास प्रश्न हल करें।</p></div>
+ <h2>📊 आपकी प्रगति</h2><div class="item"><h3>${done} अध्याय पूरे</h3><p>आपकी प्रगति इसी ब्राउज़र में सेव होती है।</p></div>`;
+ document.getElementById("progressBar").style.width=(done/total*100)+"%";
+}
+
+function openSubject(id){
+ currentSubject=subjects.find(s=>s.id===id);
+ content.innerHTML=`<button class="secondary" onclick="home()">← वापस</button>
+ <h2>${currentSubject.emoji} ${currentSubject.name}</h2><p class="muted">${currentSubject.english} | अध्याय सूची</p>
+ ${currentSubject.chapters.map((ch,i)=>`<div class="item" onclick="openChapter(${i})"><h3>अध्याय ${i+1}: ${ch[0]}</h3><p>${ch[1]}</p></div>`).join("")}
+ <button class="full" onclick="startQuiz('${id}')">इस विषय का टेस्ट दें</button>`;
+}
+
+function openChapter(index){
+ const ch=currentSubject.chapters[index],p=getProgress(),key=currentSubject.id+"_"+index;
+ const notes=`${ch[0]}
+
+अर्थ एवं परिचय:
+${ch[1]}
+
+मुख्य अध्ययन बिंदु:
+1. इस अध्याय की परिभाषाएँ समझें।
+2. सभी महत्वपूर्ण विशेषताओं का अध्ययन करें।
+3. उदाहरणों की सहायता से विषय समझें।
+4. परीक्षा में पूछे जाने वाले प्रश्नों का अभ्यास करें।
+
+नोट: यह शुरुआती नमूना सामग्री है। इसे पूर्ण MP Board अध्याय नोट्स न मानें।`;
+ content.innerHTML=`<button class="secondary" onclick="openSubject('${currentSubject.id}')">← अध्याय सूची</button>
+ <h2>अध्याय ${index+1}</h2><div class="note">${notes}</div>
+ <button class="full" onclick="markDone('${key}',${index})">${p[key]?"✓ पढ़ लिया गया":"✓ इस अध्याय को पूरा करें"}</button>`;
+}
+
+function markDone(key,index){
+ const p=getProgress();p[key]=p[key]?0:1;saveProgress();openChapter(index);
+}
+
+function startQuiz(subjectId){
+ selectedQuestions=subjectId?questions.filter(q=>q.subject===subjectId):questions;
+ if(!selectedQuestions.length){alert("इस विषय के प्रश्न अभी उपलब्ध नहीं हैं।");return}
+ currentQuestion=0;score=0;showQuestion();
+}
+
+function showQuestion(){
+ answered=false;const q=selectedQuestions[currentQuestion];
+ content.innerHTML=`<button class="secondary" onclick="home()">← होम</button>
+ <h2>📝 MCQ टेस्ट</h2><p class="muted">प्रश्न ${currentQuestion+1} / ${selectedQuestions.length}</p>
+ <div class="bar"><div style="height:100%;background:#2457d6;width:${(currentQuestion+1)/selectedQuestions.length*100}%"></div></div>
+ <div class="note"><b>${q.q}</b><div id="options">
+ ${q.options.map((o,i)=>`<button class="option" onclick="checkAnswer(${i})">${String.fromCharCode(65+i)}. ${o}</button>`).join("")}
+ </div><div id="feedback"></div></div>
+ <button id="next" class="full" style="display:none" onclick="nextQuestion()">अगला प्रश्न →</button>`;
+}
+
+function checkAnswer(index){
+ if(answered)return;answered=true;const q=selectedQuestions[currentQuestion];
+ if(index===q.answer)score++;
+ document.querySelectorAll(".option").forEach((b,i)=>{
+  b.disabled=true;if(i===q.answer)b.classList.add("correct");else if(i===index)b.classList.add("wrong");
+ });
+ document.getElementById("feedback").innerHTML=`<p><b>${index===q.answer?"सही जवाब! ✓":"गलत जवाब ✗"}</b></p><p class="muted">${q.explain}</p>`;
+ document.getElementById("next").style.display="block";
+}
+
+function nextQuestion(){currentQuestion++;if(currentQuestion<selectedQuestions.length)showQuestion();else showResult()}
+function showResult(){
+ const total=selectedQuestions.length;
+ content.innerHTML=`<div class="note" style="text-align:center"><div style="font-size:45px">🏆</div>
+ <h2>टेस्ट पूरा हुआ!</h2><h1 style="font-size:36px;color:#2457d6">${score}/${total}</h1>
+ <p>आपका स्कोर: ${Math.round(score/total*100)}%</p>
+ <p class="muted">अपनी गलतियों को समझें और दोबारा अभ्यास करें।</p>
+ <button class="full" onclick="startQuiz()">फिर से टेस्ट दें</button>
+ <button class="full secondary" onclick="home()">होम पर जाएँ</button></div>`;
+}
+home();
+</script>
+
+<script>
+if ("serviceWorker" in navigator) {
+ window.addEventListener("load", () => {
+  navigator.serviceWorker.register("./sw.js").catch(error => {
+   console.error("Service Worker registration failed:", error);
+  });
+ });
+}
+</script>
+</body>
+</html>
